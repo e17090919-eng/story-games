@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曹冲称象粘土动画</title>
+<meta name="claude:search" content="曹冲称象的粘土风格动画故事，共十幕，约一分半钟，配有中文字幕。观众可以播放、暂停、跳到任意一幕，有五声音阶的背景音乐和音效，也可以打开朗读。画面是三维渲染的粘土定格动画：橡皮泥捏的大象、曹操、大臣、曹冲、木船和石头，有真实光影和指纹纹理，镜头有远景也有特写，一格一格地动。也可以叫儿童故事动画、定格动画绘本、三国小故事。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* 布局：深色桌面上摆一个硬纸板小舞台（5:3），下面是字幕卡和播放控制 */
+:root{
+  color-scheme: dark;
+  --table:#2b2838;     /* 桌面 */
+  --card:#f3e3c3;      /* 硬纸板 */
+  --ink:#2a2422;
+  --red:#e05a44;       /* 红色橡皮泥 */
+  --yellow:#f4c13d;    /* 黄色橡皮泥 */
+  --blue:#3d86c6;      /* 蓝色橡皮泥 */
+  --display:"Ma Shan Zheng","STKaiti","KaiTi",serif;
+  --body:"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--table);color:var(--card);font-family:var(--body);font-size:18px;line-height:1.5;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.app{height:100%;display:flex;flex-direction:column;max-width:1240px;margin:0 auto}
+.bar{display:flex;align-items:baseline;gap:12px;padding:10px 18px 6px;flex-wrap:wrap}
+.bar b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1}
+.bar span{font-size:14px;opacity:.7}
+.bar .togs{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.bar .tog{background:transparent;border:2px solid rgba(243,227,195,.5);border-radius:99px;padding:2px 14px;font-size:15px}
+.bar .tog[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.stageWrap{flex:1 1 0;min-height:0;padding:0 16px;position:relative;display:flex;align-items:center;justify-content:center}
+#box{position:relative;--u:10px;border-radius:calc(var(--u)*1.6);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*.5) var(--card)}
+#gl,#acc{position:absolute;inset:0;width:100%;height:100%;display:block}
+#acc{display:none}
+#title{position:absolute;left:0;right:0;top:6%;text-align:center;pointer-events:none;line-height:1}
+#title b{display:block;font-family:var(--display);font-weight:400;font-size:calc(var(--u)*13);color:#e8402a;-webkit-text-stroke:calc(var(--u)*.9) #fff3d6;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.5) 0 rgba(0,0,0,.25);letter-spacing:.06em}
+#title span{display:inline-block;margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*2.8);color:#2a2422;background:#fff3d6;border-radius:99px;padding:calc(var(--u)*.4) calc(var(--u)*2)}
+#fin{position:absolute;right:6%;top:8%;width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:calc(var(--u)*2.4);background:#e8402a;color:#fff3d6;display:grid;place-items:center;font-family:var(--display);font-size:calc(var(--u)*8);line-height:1;box-shadow:inset calc(var(--u)*-.5) calc(var(--u)*-.7) 0 rgba(0,0,0,.2),0 calc(var(--u)*.6) 0 rgba(0,0,0,.3)}
+.bigplay{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:var(--red);color:#fff7e8;border:0;border-radius:99px;
+  padding:10px 34px;font-size:28px;box-shadow:inset -4px -6px 0 rgba(0,0,0,.18),inset 4px 5px 0 rgba(255,255,255,.25),0 6px 0 rgba(0,0,0,.35);white-space:nowrap}
+.bigplay[hidden]{display:none}
+.under{flex:0 0 auto;margin:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.cap{background:var(--card);color:var(--ink);border-radius:18px;padding:10px 20px;font-size:26px;line-height:1.35;min-height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;
+  box-shadow:inset -3px -5px 0 rgba(0,0,0,.12),0 5px 0 rgba(0,0,0,.3)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff7e8;border:0;border-radius:99px;padding:6px 20px;font-size:19px;min-height:44px;
+  box-shadow:inset -3px -5px 0 rgba(0,0,0,.18),inset 3px 4px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.35)}
+.btn.main{background:var(--red);min-width:104px}
+.btn:active{transform:translateY(3px)}
+.dots{display:flex;gap:6px;list-style:none;margin:0 8px;padding:0}
+.dots button{width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(243,227,195,.28);box-shadow:inset -2px -3px 0 rgba(0,0,0,.2)}
+.dots button.seen{background:#6fb26a}
+.dots button.now{background:var(--yellow);transform:scale(1.25)}
+@media (max-aspect-ratio: 1/1){
+  .stageWrap{flex:0 0 auto;padding:0 10px;height:calc((100vw - 20px)*9/16)}
+  .under{margin:10px}
+}
+@media (max-width:560px){
+  .cap{font-size:20px;padding:8px 14px}
+  .btn{font-size:17px;padding:6px 14px}
+  .dots button{width:16px;height:16px}
+  .dots{gap:5px;margin:0 2px}
+  .bigplay{font-size:22px}
+  .bar span{display:none}
+}
+@media (max-height:480px) and (min-aspect-ratio: 1/1){
+  .bar{padding:4px 18px 2px}
+  .cap{font-size:19px;min-height:0;padding:5px 14px}
+  .under{margin:6px 16px 8px;gap:6px}
+  .btn{min-height:36px;font-size:16px;padding:3px 14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar"><b>曹冲称象</b><span>粘土动画故事 · 故事里的智慧</span>
+    <div class="togs"><button class="tog" id="tVoice" aria-pressed="true" style="display:none">配音</button><button class="tog" id="tMusic" aria-pressed="true">音乐</button><button class="tog" id="tSfx" aria-pressed="true">音效</button><button class="tog" id="tRead" aria-pressed="false">朗读字幕</button></div></header>
+
+  <div class="stageWrap" id="wrap">
+  <div id="box"><canvas id="gl"></canvas><canvas id="acc"></canvas><div id="title"><b>曹冲称象</b><span>粘土动画故事</span></div><div id="fin" style="display:none">完</div></div>
+  <button class="bigplay" id="bigplay">开始看动画</button>
+  </div>
+
+  <div class="under">
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="ctl">
+      <button class="btn" id="prev">上一幕</button>
+      <button class="btn main" id="play">播放</button>
+      <button class="btn" id="next">下一幕</button>
+      <ol class="dots" id="dots" aria-label="选择第几幕"></ol>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="voice/voice.js"></script>
+<script src="clay3d.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var FPS=12,K=CLAY.K;
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var stage=CLAY.create($('gl'),{shadow:2048,preserve:true}),HQ=0;
+function fit(){var w=$('wrap'),box=$('box'),W=w.clientWidth,H=w.clientHeight||W*9/16,bw=Math.min(W,H*16/9),bh=bw*9/16;if(H<40){bw=W;bh=W*9/16}
+  box.style.width=bw+'px';box.style.height=bh+'px';box.style.setProperty('--u',(bw/100)+'px');
+  if(!HQ)stage.resize(Math.round(bw),Math.round(bh),Math.min(window.devicePixelRatio||1,2));paint(true)}
+
+/* ---------- 十幕戏：每一幕给出镜头和每个角色的摆法 ---------- */
+function cl(v){return v<0?0:v>1?1:v}
+function E(t,a,b){return cl((t-a)/(b-a))}
+function ez(s){return s*s*(3-2*s)}
+function mix(a,b,s){return a+(b-a)*s}
+function camMix(A,B,s){return {p:[mix(A.p[0],B.p[0],s),mix(A.p[1],B.p[1],s),mix(A.p[2],B.p[2],s)],l:[mix(A.l[0],B.l[0],s),mix(A.l[1],B.l[1],s),mix(A.l[2],B.l[2],s)],f:mix(A.f,B.f,s)}}
+var WIDE=stage.WIDE,
+  WIDE2={p:[-.3,5.4,15],l:[-.9,1.7,.2],f:25},
+  CAO={p:[-4.9,2.5,8.6],l:[-6.0,2.05,-.2],f:22},CAO2={p:[-5.1,2.5,7.6],l:[-6.0,2.1,-.2],f:22},
+  ELE={p:[-2.8,3.3,12],l:[-3.2,2.3,0],f:24},FACE={p:[-.9,2.2,6.6],l:[-2.1,1.9,0],f:20},
+  CC={p:[-2.9,2.0,10.4],l:[-4.4,1.75,3.5],f:19},CCb={p:[-3.1,2.0,9.7],l:[-4.4,1.8,3.5],f:19},
+  BOAT={p:[1.4,3.6,12.5],l:[1.9,1.1,0],f:25},BOATb={p:[1.5,3.3,11.5],l:[2.0,1.0,0],f:25},
+  MARK={p:[.5,2.0,9.6],l:[1.0,.85,.9],f:22},MARKb={p:[.6,1.9,8.8],l:[1.0,.8,.9],f:22},MARKHI={p:[.5,2.0,8.8],l:[1.1,.7,.9],f:22},
+  BOTH={p:[.2,4.6,14],l:[.3,1.5,0],f:25},SCALE={p:[-1.2,3.1,9.5],l:[-1.5,2.2,-.2],f:24};
+var SCN=[
+ {d:8,c:[[0,'很久很久以前，在东汉末年……'],[3.2,'孙权给曹操送来了一头大象。']],
+  f:function(t,P){var s=E(t,.8,5.6);P.ex=mix(-9.6,K.HOME,s);P.walk=s>0&&s<1;P.title=1-E(t,2.2,2.8);P.cam=camMix(WIDE,WIDE2,ez(E(t,0,8)));var u=ez(E(t,6,6.6))*(1-E(t,7,7.6));P.trunk=u;P.headUp=.2*u}},
+ {d:7.5,c:[[0,'曹操问：“这头大象到底有多重？”'],[3.4,'大臣们你看看我，我看看你，谁也答不上来。']],
+  f:function(t,P){P.cam=camMix(CAO,CAO2,E(t,0,7.5));P.caoHop=t<2.6?1:0;P.caoArms=.45*ez(E(t,.2,.8))*(1-E(t,2.6,3.2));P.q=ez(E(t,3.4,3.8));P.sway=t>3.4?1:0;P.caoYaw=.35;P.ccx=-2.2}},
+ {d:10.5,c:[[0,'有人说：“造一杆大秤！”可秤杆咔嚓一声，断了。'],[5.2,'又有人说：“把大象切开称！”大象吓得直掉眼泪。']],
+  f:function(t,P){P.cam=t<5.2?ELE:FACE;P.bigV=t>.5&&t<5;P.bigTilt=-.17*ez(E(t,1.8,2.8));P.bigBrk=E(t,3,4.6);P.tears=t>5.8;P.shake=t>5.8&&t<9.5;P.headUp=t>5.8?-.12:0}},
+ {d:6.5,c:[[0,'这时，五六岁的曹冲站了出来：“我有办法！”']],
+  f:function(t,P){P.cam=camMix(CC,CCb,E(t,0,6.5));P.ccHop=t>.5&&t<3.6?1:0;P.ccArm=ez(E(t,.8,1.3));P.star=ez(E(t,1,1.5));P.ccYaw=.55}},
+ {d:8.5,c:[[0,'曹冲让人把大象牵到大船上。'],[4.7,'扑通！船沉下去一大截。']],
+  f:function(t,P){P.plank=1;var s=E(t,.6,4.6);P.ex=mix(K.HOME,K.DECKX,s);P.walk=s>0&&s<1;P.on=s>=1;P.sink=K.D*ez(E(t,4.6,5.5));P.drops=E(t,4.7,5.6);P.ccArm=.7;P.cam=t<4.5?camMix(WIDE2,WIDE,E(t,0,4.5)):camMix(BOAT,BOATb,E(t,4.5,8.5))}},
+ {d:7.5,c:[[0,'曹冲沿着水面，在船身上刻了一道记号。'],[5,'记号刻好啦！']],
+  f:function(t,P){P.cam=camMix(MARK,MARKb,E(t,0,7.5));P.plank=1;P.ex=K.DECKX;P.on=1;P.sink=K.D;P.ccOn=1;P.mark=E(t,1.2,4.6);if(t<5)P.chisel={};P.ccFwd=t<5?.9:0;P.ccHop=t>5?1:0;P.ccArm=t>5?1:0;P.pulse=t>5?1:0}},
+ {d:7.5,c:[[0,'大象回到岸上，船又浮了起来。'],[4,'你看，记号离开了水面，高高的。']],
+  f:function(t,P){P.plank=1;P.mark=1;var s=E(t,.6,4.4);P.ex=mix(K.DECKX,K.HOME2,s);P.walk=s>0&&s<1;P.face=s>0&&s<1?-1:1;P.on=s<=0;P.sink=K.D*(1-ez(E(t,.6,1.8)));P.cam=t<4.3?WIDE:camMix(MARKHI,MARK,E(t,4.3,7.5)*.4);P.pulse=t>4.4?1:0}},
+ {d:11.5,c:[[0,'大家往船上搬石头。一块，两块，三块……'],[7.6,'水面正好回到记号那里。停！']],
+  f:function(t,P){P.mark=1;P.ex=K.HOME2;P.stones=[];var n=0,last=0,k;for(k=0;k<8;k++){var tk=1+k*.85;if(t>=tk){P.stones.push({w:600});n++;last=tk}else if(t>tk-.35)P.stones.push({w:600,dy:2.4*(tk-t)/.35})}
+    P.sink=n?K.D*(n-1+ez(E(t,last,last+.3)))/8:0;P.cam=t<7.5?camMix(BOAT,BOATb,E(t,0,7.5)):MARK;P.pulse=t>7.6?1:0;P.ccHop=t>7.6&&t<10?1:0}},
+ {d:11.5,c:[[0,'再把石头一块一块搬上秤。'],[4.4,'把它们的重量加在一起……'],[8,'4800斤！这就是大象的重量。']],
+  f:function(t,P){P.mark=1;P.ex=K.HOME2;P.scale=1;P.stones=[];P.flying=[];var arrived=0,left=0,j;for(j=0;j<8;j++)P.stones.push({w:600});
+    for(j=0;j<8;j++){var k=7-j,p=(t-(1.2+j*.8))/.6;if(p<=0)left++;else{P.stones[k].hide=1;if(p<1)P.flying.push({w:600,from:stage.stoneWorld(k),p:p});else arrived++}}
+    P.sign=arrived*600;P.basket=Math.min(4,arrived);P.sink=K.D*left/8;P.cam=t<7.9?BOTH:SCALE;P.signPulse=t>8;P.ccArm=t>8?1:0;P.ccHop=t>8&&t<10.5?1:0}},
+ {d:8.5,c:[[0,'曹操高兴极了：“哈哈，冲儿真聪明！”'],[4.2,'这就是《曹冲称象》的故事。']],
+  f:function(t,P){P.mark=1;P.ex=K.HOME2;P.scale=1;P.sign=4800;P.caoHop=1;P.caoArms=1;P.ccHop=1;P.ccArm=1;P.trunk=.9;P.headUp=.2;P.conf=1;P.fin=E(t,4.4,4.9);P.cam=camMix(WIDE2,WIDE,ez(E(t,0,8.5)))}}
+];
+var ACT=[
+ function(t,P){var w=t>3.6?'surprise':'happy';P.face={cao:w,m1:w,m2:w,cc:w,ele:'happy'}},
+ function(t,P){var w=t>3.4;P.face={cao:w?'worry':'think',m1:w?'worry':'happy',m2:w?'think':'happy'};P.talk={cao:t>.2&&t<2.8}},
+ function(t,P){var b=t>3&&t<5.2;P.face={m1:b?'surprise':'happy',m2:b?'surprise':'happy',cao:b?'surprise':'worry',ele:t>5.6?'sad':(b?'surprise':'happy'),cc:t>5.6?'worry':'happy'};P.talk={m1:t>.2&&t<1.8,m2:t>5.3&&t<7}},
+ function(t,P){P.face={cc:'happy',cao:'surprise',m1:'surprise',m2:'surprise'};P.talk={cc:t>.9&&t<3.6}},
+ function(t,P){P.face={cc:'happy',ele:t>4.6&&t<6.5?'surprise':'happy',cao:t>4.6?'surprise':'think'};P.talk={cc:t>.3&&t<2.4}},
+ function(t,P){P.face={cc:t>5?'laugh':'think',ele:'happy'}},
+ function(t,P){P.face={cao:'think'}},
+ function(t,P){P.face={cc:t>7.6?'surprise':'happy',cao:'think'};P.talk={cc:t>7.6&&t<9}},
+ function(t,P){var w=t>8;P.face={cc:w?'laugh':'happy',cao:w?'surprise':'think',m1:w?'surprise':'happy',m2:w?'surprise':'happy',ele:w?'laugh':'happy'}},
+ function(t,P){P.face={cao:'laugh',cc:'laugh',m1:'laugh',m2:'laugh',ele:'laugh'};P.talk={cao:t>.2&&t<3}}
+];
+/* ---------- 真人配音（可选）：有 voice/voice.json 才启用，每条字幕对应 voice/01.mp3、02.mp3…… 嘴跟着录音的音量动 ---------- */
+var VO=null,vOn=true,vEl=null,vId=0,BASE=[],SPK={3:'cao',5:'m1',6:'m2',7:'cc',11:'cc',13:'cc',15:'cc',18:'cc',19:'cao'};
+(function(){var n=0;SCN.forEach(function(sc,i){BASE[i]=n;n+=sc.c.length})})();
+function capAt(i,t){var c=SCN[i].c,k=0;for(var j=0;j<c.length;j++)if(t>=c[j][0])k=j;return {id:BASE[i]+k+1,tc:t-c[k][0]}}
+function vName(id){return 'voice/'+(id<10?'0':'')+id+'.mp3'}
+function voiceStop(){vId=0;if(vEl){try{vEl.pause()}catch(e){}}}
+function voiceStart(i,t){if(!VO||!vOn)return false;var c=capAt(i,t),v=VO[c.id];
+  if(vId===c.id&&vEl&&!vEl.paused)return true;voiceStop();if(!v||c.tc>=v.dur)return true;
+  try{if(!vEl)vEl=new Audio();vEl.src=vName(c.id);vId=c.id;if(c.tc>.05){var tc=c.tc;vEl.addEventListener('loadedmetadata',function h(){vEl.removeEventListener('loadedmetadata',h);try{vEl.currentTime=tc}catch(e){}})}var p=vEl.play();if(p&&p.catch)p.catch(function(){})}catch(e){}return true}
+function musicVol(){return snd.music?(VO&&vOn?.4:1):0}
+(function(){if(window.__VOICE){VO=window.__VOICE;$('tVoice').style.display='';$('tRead').style.display='none';readOn=false;return}try{var x=new XMLHttpRequest();x.open('GET','voice/voice.json');x.onload=function(){try{if(x.status===200||x.status===0){var j=JSON.parse(x.responseText);if(j&&j['1']){VO=j;$('tVoice').style.display='';$('tRead').style.display='none';readOn=false;soundUI()}}}catch(e){}};x.onerror=function(){};x.send()}catch(e){}})();
+function draw(i,t){
+  var P={};SCN[i].f(t,P);ACT[i](t,P);
+  if(VO&&vOn){var cp=capAt(i,t),vv=VO[cp.id],who=SPK[cp.id];P.talk={};if(vv&&who&&(!vv.talk||(cp.tc>=vv.talk[0]&&cp.tc<=vv.talk[1]))&&(vv.env[Math.floor(cp.tc*12)]||0)>.1)P.talk[who]=1}
+  stage.apply(P,t+i*20);
+  if(HQ){var c=$('acc');stage.accum(HQ,c.getContext('2d'),c.width,c.height)}else stage.render();
+  var T=started?(P.title||0):1;$('title').style.opacity=T;$('title').style.display=T>0?'':'none';
+  var f=P.fin||0;$('fin').style.display=f>0?'':'none';$('fin').style.transform='rotate(-8deg) scale('+ez(f).toFixed(2)+')';
+}
+
+/* ---------- 音乐与音效（全部用程序合成，没有音频文件） ---------- */
+var snd={music:true,sfx:true};
+try{var sp0=JSON.parse(localStorage.getItem('ccclay-sound')||'null');if(sp0){snd.music=sp0.music!==false;snd.sfx=sp0.sfx!==false}}catch(e){}
+var AC=null,gMusic=null,gSfx=null;
+function audio(){
+  if(AC)return AC;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();
+    var comp=AC.createDynamicsCompressor();comp.connect(AC.destination);
+    gMusic=AC.createGain();gSfx=AC.createGain();gMusic.connect(comp);gSfx.connect(comp);
+    gMusic.gain.value=musicVol();gSfx.gain.value=snd.sfx?1:0;
+  }catch(e){AC=null}
+  return AC;
+}
+function tone(f,d,type,vol,when,f2,dest){if(!AC)return;try{var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.1,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(dest||gSfx);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noise(d,vol,freq,kind,when){if(!AC)return;try{var n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),ch=b.getChannelData(0);
+  for(var i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=b;fl.type=kind||'lowpass';fl.frequency.value=freq||1200;g.gain.value=vol||.2;s.connect(fl);fl.connect(g);g.connect(gSfx);s.start(AC.currentTime+(when||0))}catch(e){}}
+var PENTA=[392,440,523,587,659,784,880,1047];
+var FX={
+  step:function(){tone(92,.13,'sine',.26,0,55);noise(.06,.05,400)},
+  trumpet:function(){tone(330,.45,'sawtooth',.07,0,660);tone(660,.32,'sawtooth',.06,.42,430)},
+  ask:function(){tone(392,.14,'triangle',.13);tone(523,.24,'triangle',.13,.16)},
+  pop:function(){tone(520,.09,'triangle',.13,0,780)},
+  hmm:function(){tone(330,.3,'sine',.1,0,262)},
+  creak:function(){tone(140,.9,'sawtooth',.05,0,96)},
+  crack:function(){noise(.25,.38,3000);tone(200,.3,'sawtooth',.1,.03,60)},
+  cry:function(){tone(540,.5,'sine',.1,0,300);tone(500,.55,'sine',.09,.5,270)},
+  boing:function(){tone(260,.18,'triangle',.09,0,520)},
+  ding:function(){[1047,1319,1568,2093].forEach(function(f,i){tone(f,.5,'sine',.09,i*.08)})},
+  thud:function(){tone(150,.2,'sine',.32,0,65);noise(.1,.1,500)},
+  splash:function(){noise(.55,.3,1800)},
+  plop:function(){noise(.2,.1,1500)},
+  scratch:function(){noise(.09,.13,4500,'highpass')},
+  rise:function(){tone(200,1.1,'sine',.09,0,430)},
+  whoosh:function(){tone(300,.2,'sine',.05,0,620)},
+  tick:function(n){tone(PENTA[n%8],.25,'triangle',.15);tone(PENTA[n%8]*2,.2,'sine',.05)},
+  good:function(){[523,587,659,784,880,1047].forEach(function(f,i){tone(f,.28,'triangle',.13,i*.09)})},
+  fanfare:function(){[523,659,784].forEach(function(f,i){tone(f,.18,'triangle',.14,i*.14)});tone(1047,.9,'triangle',.15,.42);tone(784,.9,'triangle',.09,.42);tone(659,.9,'triangle',.07,.42)},
+  laugh:function(){[330,294,330,294,262].forEach(function(f,i){tone(f,.11,'square',.045,i*.15,f*.92)})},
+  stamp:function(){tone(120,.3,'sine',.3,0,60);tone(1047,1.1,'sine',.09);tone(1568,.9,'sine',.05)}
+};
+function fx(name,arg){if(AC&&snd.sfx&&FX[name])FX[name](arg)}
+/* 每一幕的音效时间表：[秒, 名字, 参数] */
+function walkEv(a,b){var r=[];for(var t=a+.4;t<b;t+=.4)r.push([+t.toFixed(2),'step']);return r}
+function seq(a,step,n,name){var r=[];for(var i=0;i<n;i++)r.push([+(a+i*step).toFixed(2),name,i]);return r}
+var EV=[
+  walkEv(.8,5.6).concat([[6,'trumpet']]),
+  [[.2,'ask'],[3.4,'pop'],[3.55,'pop'],[3.7,'pop'],[4.3,'hmm']],
+  [[.5,'pop'],[1.8,'creak'],[3,'crack'],[5.2,'ask'],[5.8,'cry'],[7.4,'cry']],
+  [[.5,'boing'],[.83,'boing'],[1,'ding'],[1.5,'boing'],[2.17,'boing']],
+  walkEv(.6,4.6).concat([[4.6,'thud'],[4.75,'splash'],[5.6,'trumpet']]),
+  seq(1.2,.28,12,'scratch').concat([[5,'ding']]),
+  [[.6,'rise']].concat(walkEv(.6,4.4),[[4.4,'pop']]),
+  seq(1,.85,8,'thud').concat(seq(1.08,.85,8,'plop'),[[7.6,'good']]),
+  seq(1.2,.8,8,'whoosh').concat(seq(1.8,.8,8,'tick'),[[8,'fanfare']]),
+  [[.1,'laugh'],[.9,'fanfare'],[2,'trumpet'],[2.6,'laugh'],[4.4,'stamp']]
+];
+EV.forEach(function(l){l.sort(function(a,b){return a[0]-b[0]})});
+var evPrev=-1;
+function fire(i,a,b){var l=EV[i];for(var k=0;k<l.length;k++)if(l[k][0]>a&&l[k][0]<=b)fx(l[k][1],l[k][2])}
+/* 背景音乐：五声音阶（宫调）的小曲，拨弦音色，八小节循环 */
+var BEAT=60/104,LOOP=32,mNotes=[],mIdx=0,mStart=0,mOn=false;
+(function(){
+  var M={C4:262,D4:294,E4:330,G4:392,A4:440,C5:523,D5:587},bars=[
+    'G4 A4 G4 E4 D4 E4 G4 -','A4 C5 A4 G4 E4 G4 E4 -','D4 E4 G4 A4 G4 E4 D4 -','C4 D4 E4 D4 C4 - - -',
+    'E4 G4 A4 C5 D5 C5 A4 -','G4 A4 C5 A4 G4 E4 G4 -','A4 G4 E4 D4 E4 G4 A4 -','G4 E4 D4 E4 C4 - - -'];
+  bars.forEach(function(bar,bi){var ns=bar.split(' ');ns.forEach(function(n,i){if(n==='-')return;var len=.5;for(var j=i+1;j<8&&ns[j]==='-';j++)len+=.5;mNotes.push({b:bi*4+i*.5,f:M[n],d:len,v:.085})})});
+  var bass=[[131,196],[110,165],[98,147],[131,196],[131,196],[110,165],[147,220],[131,196]];
+  bass.forEach(function(p,bi){mNotes.push({b:bi*4,f:p[0],d:2,v:.1,bass:1});mNotes.push({b:bi*4+2,f:p[1],d:2,v:.07,bass:1});
+    mNotes.push({b:bi*4+1,wood:1});mNotes.push({b:bi*4+3,wood:1});mNotes.push({b:bi*4+3.5,wood:1})});
+  mNotes.sort(function(a,b){return a.b-b.b});
+})();
+function pluck(n,t){try{
+  if(n.wood){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(700,t+.05);
+    g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(gMusic);o.start(t);o.stop(t+.1);return}
+  var dur=Math.max(.5,n.d*BEAT*1.6),g2=AC.createGain();g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(n.v,t+.008);g2.gain.exponentialRampToValueAtTime(.0001,t+dur);g2.connect(gMusic);
+  var o1=AC.createOscillator();o1.type='triangle';o1.frequency.setValueAtTime(n.f*1.018,t);o1.frequency.exponentialRampToValueAtTime(n.f,t+.06);o1.connect(g2);o1.start(t);o1.stop(t+dur+.05);
+  if(!n.bass){var o2=AC.createOscillator(),g3=AC.createGain();o2.type='sine';o2.frequency.value=n.f*2;g3.gain.setValueAtTime(.4,t);g3.gain.exponentialRampToValueAtTime(.001,t+.25);o2.connect(g3);g3.connect(g2);o2.start(t);o2.stop(t+.3)}
+}catch(e){}}
+function musicTick(){
+  if(!AC||!snd.music||AC.state!=='running'){mOn=false;return}
+  if(!mOn){mOn=true;mIdx=0;mStart=AC.currentTime+.08}
+  var guard=0;
+  while(mStart+mNotes[mIdx].b*BEAT<AC.currentTime+.3&&guard++<64){pluck(mNotes[mIdx],mStart+mNotes[mIdx].b*BEAT);mIdx++;if(mIdx>=mNotes.length){mIdx=0;mStart+=LOOP*BEAT}}
+}
+var sleepTimer=0;
+function syncAudio(){
+  if(!AC)return;clearTimeout(sleepTimer);
+  try{if(playing){if(AC.state!=='running')AC.resume()}else sleepTimer=setTimeout(function(){if(!playing&&AC.state==='running')AC.suspend()},ended?1600:120)}catch(e){}
+}
+function soundUI(){$('tMusic').setAttribute('aria-pressed',snd.music);$('tSfx').setAttribute('aria-pressed',snd.sfx);
+  if(gMusic){gMusic.gain.value=musicVol();gSfx.gain.value=snd.sfx?1:0}
+  try{localStorage.setItem('ccclay-sound',JSON.stringify(snd))}catch(e){}}
+$('tMusic').onclick=function(){snd.music=!snd.music;mOn=false;soundUI()};
+$('tSfx').onclick=function(){snd.sfx=!snd.sfx;soundUI()};
+$('tVoice').onclick=function(){vOn=!vOn;this.setAttribute('aria-pressed',vOn);if(!vOn)voiceStop();else if(playing)voiceStart(idx,tt);soundUI();lastKey='';paint(true)};
+soundUI();
+
+/* ---------- 朗读（默认关闭） ---------- */
+var canSpeak=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),readOn=false,voice=null;
+function pickVoice(){try{var best=-1;speechSynthesis.getVoices().forEach(function(v){
+  var l=(v.lang||'').replace('_','-').toLowerCase();if(l.indexOf('zh')!==0||l.indexOf('hk')>=0||l.indexOf('yue')>=0)return;
+  var s=(l.indexOf('cn')>=0||l.indexOf('hans')>=0)?10:4,n=v.name||'';
+  if(/premium|高音质|优质/i.test(n))s+=6;else if(/enhanced|增强|natural|neural|online/i.test(n))s+=5;
+  if(/siri/i.test(n))s+=3;if(/google|xiaoxiao|晓晓/i.test(n))s+=2;if(/compact|eloquence/i.test(n))s-=5;
+  if(s>best){best=s;voice=v}})}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}else $('tRead').style.display='none';
+function speak(tx){if(!canSpeak||!readOn)return;try{speechSynthesis.cancel();if(!voice)pickVoice();var u=new SpeechSynthesisUtterance(tx.replace(/[“”《》]/g,''));u.lang='zh-CN';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function hush(){voiceStop();try{if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+$('tRead').onclick=function(){readOn=!readOn;this.setAttribute('aria-pressed',readOn);if(readOn)speak($('cap').textContent);else hush()};
+
+/* ---------- 播放控制 ---------- */
+var idx=0,tt=0,playing=false,started=false,ended=false,lastKey='',lastCap='',lastTs=0;
+var dots=$('dots');
+SCN.forEach(function(s,i){var li=document.createElement('li'),b=document.createElement('button');b.setAttribute('aria-label','第'+(i+1)+'幕');b.onclick=function(){seek(i)};li.appendChild(b);dots.appendChild(li)});
+function ui(){
+  $('play').textContent=playing?'暂停':(ended?'重新看':'播放');
+  $('bigplay').hidden=started;
+  [].forEach.call(dots.querySelectorAll('button'),function(b,i){b.className=i===idx?'now':(i<idx?'seen':'')});
+}
+function paint(force){
+  var q=Math.floor(tt*FPS)/FPS,key=idx+':'+q+':'+started;
+  if(force||key!==lastKey){lastKey=key;draw(idx,q)}
+  var c=SCN[idx].c,tx=c[0][1];for(var k=0;k<c.length;k++)if(tt>=c[k][0])tx=c[k][1];
+  if(!started)tx='一个用橡皮泥捏出来的小故事，大约一分半钟。';
+  if(tx!==lastCap){lastCap=tx;$('cap').textContent=tx;if(playing&&started){if(!voiceStart(idx,tt))speak(tx)}}
+}
+function seek(i){started=true;ended=false;idx=Math.max(0,Math.min(SCN.length-1,i));tt=0;evPrev=-1;lastCap='';hush();paint(true);ui();syncAudio()}
+function toggle(){
+  audio();
+  if(!started||ended){started=true;ended=false;idx=0;tt=0;evPrev=-1;lastCap='';playing=true}
+  else playing=!playing;
+  syncAudio();
+  if(!playing)hush();else if(!voiceStart(idx,tt)&&readOn)speak($('cap').textContent);
+  paint(true);ui();
+}
+$('play').onclick=toggle;$('bigplay').onclick=toggle;
+$('prev').onclick=function(){seek(tt>1.5?idx:idx-1)};
+$('next').onclick=function(){seek(idx+1)};
+document.addEventListener('keydown',function(e){
+  if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowRight')seek(idx+1);else if(e.key==='ArrowLeft')seek(idx-1)});
+function loop(ts){
+  var dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;
+  if(playing){tt+=dt;fire(idx,evPrev,tt);evPrev=tt;musicTick();
+    if(tt>=SCN[idx].d){if(idx<SCN.length-1){idx++;tt=0;evPrev=-1;ui()}else{tt=SCN[idx].d-.01;playing=false;ended=true;ui();syncAudio()}}
+    paint(false)}
+  requestAnimationFrame(loop);
+}
+function start(data){
+  if(data&&typeof data.i==='number'&&data.s){started=true;idx=Math.max(0,Math.min(SCN.length-1,data.i));tt=Math.max(0,Math.min(SCN[idx].d-.01,+data.t||0))}
+  else if(reduced){/* 不自动动：停在第一幕，由观众自己按播放或逐幕翻看 */}
+  fit();window.addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){paint(true)});ui();requestAnimationFrame(loop);
+}
+
+window.__film={scn:SCN.map(function(s){return {d:s.d}}),
+ voice:function(){if(!VO)return null;var out=[],g0=0;SCN.forEach(function(sc,i){sc.c.forEach(function(c,k){var id=BASE[i]+k+1;if(VO[id])out.push({id:id,at:g0+c[0],file:vName(id)})});g0+=sc.d});return out},
+ hq:function(n,w,h){HQ=n;var c=$('acc');c.width=w;c.height=h;c.style.display='block';stage.resize(w,h,1)},
+ frame:function(i,t){started=true;draw(i,t);var c=SCN[i].c,tx=c[0][1];for(var k=0;k<c.length;k++)if(t>=c[k][0])tx=c[k][1];$('cap').textContent=tx;$('bigplay').hidden=true},
+ audio:function(){var total=SCN.reduce(function(a,s){return a+s.d},0)+2.5,SR=44100,OC=new OfflineAudioContext(1,Math.ceil(SR*total),SR),now=0;
+  AC={get currentTime(){return now},sampleRate:SR,state:'running',destination:OC.destination,createOscillator:function(){return OC.createOscillator()},createGain:function(){return OC.createGain()},createBiquadFilter:function(){return OC.createBiquadFilter()},createBuffer:function(a,b,c){return OC.createBuffer(a,b,c)},createBufferSource:function(){return OC.createBufferSource()}};
+  var comp=OC.createDynamicsCompressor();comp.connect(OC.destination);gMusic=OC.createGain();gSfx=OC.createGain();gMusic.connect(comp);gSfx.connect(comp);snd.music=true;snd.sfx=true;mOn=false;var mv=VO?.4:1;gMusic.gain.value=mv;
+  var g0=0,dt=1/60;for(var i=0;i<SCN.length;i++){var prev=-1;for(var t=0;t<SCN[i].d;t+=dt){now=g0+t;fire(i,prev,t);prev=t;musicTick()}g0+=SCN[i].d}
+  gMusic.gain.setValueAtTime(mv,g0);gMusic.gain.linearRampToValueAtTime(0.0001,g0+2);
+  return OC.startRendering().then(function(buf){var d=buf.getChannelData(0),peak=0,j;for(j=0;j<d.length;j++)peak=Math.max(peak,Math.abs(d[j]));var gain=peak>0?Math.min(4,.89/peak):1,pcm=new Int16Array(d.length);for(j=0;j<d.length;j++)pcm[j]=Math.max(-32767,Math.min(32767,Math.round(d[j]*gain*32767)));
+   var u8=new Uint8Array(pcm.buffer),s='';for(j=0;j<u8.length;j+=32768)s+=String.fromCharCode.apply(null,u8.subarray(j,j+32768));return {sr:SR,b64:btoa(s)}})}};
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)try{hot.snapshot(function(){return {i:idx,t:tt,s:started}})}catch(e){}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>

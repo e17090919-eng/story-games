@@ -1,0 +1,4 @@
+*.mp4
+dist/
+clay3d-look-test/
+.DS_Store

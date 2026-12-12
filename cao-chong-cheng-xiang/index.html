@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曹冲称象</title>
+<meta name="claude:search" content="曹冲称象是一个给小朋友玩的网页小游戏，取材于《三国志》里的故事。玩家把大象拖上船、在船身刻下水面记号、再装石头让水面回到记号，最后称石头算出大象的重量。画面是三维渲染的粘土风格河边场景，有橡皮泥捏的曹操、大臣、曹冲、大象和木船，带真实光影，动起来像定格动画，结尾有故事小课堂和小问答。也可以叫儿童益智游戏、民间故事游戏、等量替换称重游戏。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* 布局：深色桌面上摆一个硬纸板小舞台（5:3），下面是一张硬纸板对话卡和橡皮泥按钮 */
+:root{
+  color-scheme: dark;
+  --table:#2b2838;     /* 桌面 */
+  --card:#f3e3c3;      /* 硬纸板 */
+  --ink:#2a2422;
+  --red:#e05a44;       /* 红色橡皮泥 */
+  --yellow:#f4c13d;    /* 黄色橡皮泥 */
+  --blue:#3d86c6;      /* 蓝色橡皮泥 */
+  --green:#6fb26a;     /* 绿色橡皮泥 */
+  --display:"Ma Shan Zheng","STKaiti","KaiTi",serif;
+  --body:"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --clay:inset -3px -5px 0 rgba(0,0,0,.18),inset 3px 4px 0 rgba(255,255,255,.24),0 4px 0 rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--table);color:var(--card);font-family:var(--body);font-size:18px;line-height:1.5;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.app{height:100%;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;position:relative}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px 8px}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1}
+.brand span{font-size:14px;opacity:.7}
+.steps{display:flex;gap:6px;list-style:none;margin:0 auto 0 0;padding:0;font-size:14px}
+.steps li{padding:2px 11px;border-radius:99px;background:rgba(243,227,195,.16);color:rgba(243,227,195,.65);white-space:nowrap;box-shadow:inset -2px -3px 0 rgba(0,0,0,.2)}
+.steps li.done{background:var(--green);color:#fff7e8}
+.steps li.now{background:var(--yellow);color:var(--ink)}
+.tools{display:flex;gap:8px;align-items:center}
+.stars{font-size:18px;color:var(--yellow);min-width:52px;font-variant-numeric:tabular-nums}
+.tog{background:var(--yellow);border:2px solid var(--yellow);color:var(--ink);border-radius:99px;padding:2px 14px;font-size:15px}
+.tog[aria-pressed="false"]{background:transparent;border-color:rgba(243,227,195,.5);color:var(--card)}
+
+.stageWrap{flex:1 1 0;min-height:0;padding:0 16px;position:relative;display:flex;align-items:center;justify-content:center}
+#box{position:relative;--u:10px;border-radius:calc(var(--u)*1.6);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*.5) var(--card)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#title{position:absolute;left:0;right:0;top:6%;text-align:center;pointer-events:none;line-height:1}
+#title b{display:block;font-family:var(--display);font-weight:400;font-size:calc(var(--u)*13);color:#e8402a;-webkit-text-stroke:calc(var(--u)*.9) #fff3d6;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.5) 0 rgba(0,0,0,.25);letter-spacing:.06em}
+#title span{display:inline-block;margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*2.8);color:#2a2422;background:#fff3d6;border-radius:99px;padding:calc(var(--u)*.4) calc(var(--u)*2)}
+#mag{position:absolute;right:3%;top:5%;width:calc(var(--u)*15);pointer-events:none;text-align:center;font-size:calc(var(--u)*2.1);color:#2a2422}
+#mag .lens{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;background:#a8672f;border:calc(var(--u)*1) solid #f3e3c3;box-shadow:inset 0 0 calc(var(--u)*2) rgba(0,0,0,.35),0 calc(var(--u)*.5) 0 rgba(0,0,0,.3)}
+#mag.ok .lens{border-color:#f4c13d}
+#mag .red{position:absolute;left:14%;right:14%;top:calc(50% - var(--u)*.6);height:calc(var(--u)*1.2);border-radius:99px;background:#e8402a}
+#magWater{position:absolute;left:0;right:0;top:50%;height:100%;background:rgba(47,127,201,.86);border-top:calc(var(--u)*.4) solid #a9d6f2;transition:transform .4s steps(5,end)}
+#mag span{display:inline-block;margin-top:calc(var(--u)*.6);background:#fff3d6;border-radius:99px;padding:0 calc(var(--u)*1.2)}
+#arrow{position:absolute;width:calc(var(--u)*5);height:calc(var(--u)*6);margin-left:calc(var(--u)*-2.5);margin-top:calc(var(--u)*-6);pointer-events:none;background:#f4c13d;clip-path:polygon(30% 0,70% 0,70% 55%,100% 55%,50% 100%,0 55%,30% 55%);filter:drop-shadow(0 calc(var(--u)*.4) 0 rgba(0,0,0,.35))}
+#scene text{font-family:var(--body)}
+#scene .brush{font-family:var(--display)}
+.c{filter:url(#clay)}
+.cs{filter:url(#clayS)}
+#ele{cursor:pointer}
+#ele.grab{cursor:grab}
+#ele.grab:active{cursor:grabbing}
+.st{cursor:pointer}
+.earflap{transform-box:fill-box;transform-origin:80% 20%;animation:flap 1.8s steps(3,end) infinite alternate}
+@keyframes flap{from{transform:rotate(4deg)}to{transform:rotate(-10deg)}}
+.shake{animation:shake .45s steps(4,end) 4}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.drop{animation:drop .35s steps(4,end)}
+@keyframes drop{from{transform:translateY(-170px)}to{transform:translateY(0)}}
+.wave{animation:wave 2.5s steps(10,end) infinite}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-80px)}}
+.hint{animation:hint .9s steps(3,end) infinite alternate}
+@keyframes hint{from{translate:0 0}to{translate:0 -12px}}
+#bigScale .half{transform-box:fill-box}
+#bigScale.snap .wrap{transform-box:fill-box;transform-origin:50% 50%;animation:tilt 1.6s steps(18,end) forwards}
+#bigScale.snap .bL{transform-origin:100% 50%;animation:fallL 1.6s steps(18,end) forwards}
+#bigScale.snap .bR{transform-origin:0% 50%;animation:fallR 1.6s steps(18,end) forwards}
+@keyframes tilt{0%{transform:rotate(0)}35%,100%{transform:rotate(-9deg)}}
+@keyframes fallL{0%,40%{transform:none;opacity:1}100%{transform:translate(-30px,150px) rotate(-55deg);opacity:0}}
+@keyframes fallR{0%,40%{transform:none;opacity:1}100%{transform:translate(30px,150px) rotate(60deg);opacity:0}}
+#magWater{transition:transform .4s steps(5,end)}
+#magRing.ok{stroke:var(--yellow)}
+
+.panel{flex:0 0 auto;margin:12px 16px 16px;background:var(--card);color:var(--ink);border-radius:20px;
+  box-shadow:inset -3px -5px 0 rgba(0,0,0,.12),0 5px 0 rgba(0,0,0,.3);padding:12px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;align-items:center;min-height:104px}
+.who{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;width:58px}
+.seal{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:32px;line-height:1;color:#fff7e8;background:var(--blue);
+  box-shadow:inset -4px -6px 0 rgba(0,0,0,.2),inset 4px 5px 0 rgba(255,255,255,.28)}
+.seal.cc{background:var(--green)} .seal.cao{background:var(--red)}
+.talk p{margin:0;text-wrap:pretty}
+#line{font-size:21px;line-height:1.4}
+#status{font-size:17px;color:#2a6aa3}
+#status:empty{display:none}
+#status.warn{color:#c23a22}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;max-width:520px}
+.btn{background:var(--red);color:#fff7e8;border:0;border-radius:99px;padding:8px 22px;font-size:20px;min-height:50px;box-shadow:var(--clay);transition:transform .06s}
+.btn:active{transform:translateY(3px)}
+.btn.alt{background:var(--yellow);color:var(--ink)}
+.btn.plain{background:#fffaf0;color:var(--ink)}
+.btn.rock{background:#d8cfbb;color:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:8px 16px}
+.btn.rock i{display:inline-block;background:#8d8a86;border-radius:50% 55% 45% 50%/60% 60% 40% 40%;box-shadow:inset -2px -3px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.3)}
+.btn[disabled]{opacity:.45;cursor:default;text-decoration:line-through;transform:none}
+.btn.big{font-size:26px;padding:8px 34px}
+
+.end{position:absolute;inset:0;background:rgba(43,40,56,.95);overflow:auto;padding:20px 16px 40px;z-index:5}
+.end[hidden]{display:none}
+.sheet{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:52px;line-height:1.1;margin:0;color:var(--card);text-wrap:balance}
+.result{color:var(--yellow);font-size:24px;margin:0}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:14px 20px;display:flex;flex-direction:column;gap:8px;box-shadow:inset -3px -5px 0 rgba(0,0,0,.12),0 5px 0 rgba(0,0,0,.3)}
+.card h3{margin:0;font-weight:400;font-size:23px;color:#c23a22}
+.card p{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:17px;line-height:1.7;max-width:36em}
+.card blockquote{margin:0;padding:8px 16px;border-radius:14px;background:#fffaf0;font-family:var(--display);font-size:25px;line-height:1.5}
+.q{display:flex;flex-direction:column;gap:8px}
+.q + .q{border-top:3px dotted rgba(42,36,34,.3);padding-top:12px}
+.q .opts{display:flex;flex-wrap:wrap;gap:10px}
+.q .btn{font-size:18px;min-height:46px}
+.q .btn.right{background:var(--green);color:#fff7e8}
+.q .btn.wrong{background:#b9b0a0;color:var(--ink)}
+.q .fb{font-size:17px;color:#3f8a3c;min-height:1.5em}
+.q .fb.no{color:#c23a22}
+.endActs{display:flex;gap:12px;flex-wrap:wrap}
+
+@media (max-aspect-ratio: 1/1){
+  .stageWrap{flex:0 0 auto;padding:0 10px;height:calc((100vw - 20px)*9/16)}
+  .panel{flex:1 1 auto;margin:10px;grid-template-columns:auto minmax(0,1fr);align-content:start;overflow:auto}
+  .acts{grid-column:1 / -1;justify-content:center;max-width:none}
+  .steps li:not(.now){padding:2px 8px}
+  .steps li:not(.now) span{display:none}
+  .brand span{display:none}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  #line{font-size:19px}
+  .btn{font-size:18px}
+  .sheet h2{font-size:42px}
+}
+@media (max-height:480px) and (min-aspect-ratio: 1/1){
+  .bar{padding:4px 16px}
+  .panel{min-height:0;padding:6px 12px;margin:6px 16px 8px}
+  #line{font-size:17px}
+  .btn{min-height:40px;font-size:17px;padding:4px 14px}
+  .seal{width:38px;height:38px;font-size:24px}
+}
+@media (prefers-reduced-motion: reduce){
+  .earflap,.wave,.hint{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><b>曹冲称象</b><span>故事里的智慧 · 第一回</span></div>
+    <ol class="steps" id="steps" aria-label="游戏进度">
+      <li>1<span> 想办法</span></li><li>2<span> 象上船</span></li><li>3<span> 刻记号</span></li><li>4<span> 装石头</span></li><li>5<span> 称石头</span></li>
+    </ol>
+    <div class="tools">
+      <span class="stars" id="stars" aria-label="星星数">★ 0</span>
+      <button class="tog" id="tSnd" aria-pressed="true">音效</button>
+      <button class="tog" id="tRead" aria-pressed="true">朗读</button>
+    </div>
+  </header>
+
+  <div class="stageWrap" id="wrap">
+  <div id="box"><canvas id="gl" role="img" aria-label="三维粘土风格的河边场景：曹操和大臣站在岸上，大象和曹冲在河边，河里停着一条木船"></canvas><div id="title"><b>曹冲称象</b><span>粘土小游戏</span></div><div id="mag" style="display:none"><div class="lens"><div class="red"></div><div id="magWater"></div></div><span>红线和水面</span></div><div id="arrow" style="display:none"></div></div>
+  </div>
+
+  <section class="panel" aria-live="polite">
+    <div class="who"><span class="seal" id="seal">书</span><span id="whoName">说书人</span></div>
+    <div class="talk"><p id="line"></p><p id="status"></p></div>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <div class="end" id="end" hidden>
+    <div class="sheet">
+      <h2>故事小课堂</h2>
+      <p class="result" id="result"></p>
+      <div class="card"><h3>这个故事从哪里来</h3>
+        <p>一千八百多年前，是东汉末年。孙权送给曹操一头大象，曹操想知道它有多重，大臣们都想不出办法。这件事记在史书《三国志》里，书里曹冲是这样说的：</p>
+        <blockquote>置象大船之上，而刻其水痕所至，称物以载之，则校可知矣。</blockquote>
+        <p>意思是：把象放到大船上，在水面到达的地方刻个记号，再往船上装别的东西，称一称，一比就知道了。</p></div>
+      <div class="card"><h3>曹冲是谁</h3>
+        <p>曹冲，字仓舒，生于公元196年，是曹操的儿子。史书上说他五六岁的时候，想问题就像大人一样周到。称象那年，他就是这么大。</p></div>
+      <div class="card"><h3>为什么这样能称出大象</h3>
+        <p>船上的东西越重，船就沉得越深。两次沉得一样深，说明两次装的东西一样重。大象上不了秤，石头却可以一块一块地称。把称不了的大东西，换成称得了的小东西，这个办法叫“等量替换”。</p></div>
+      <div class="card"><h3>古时候的“斤”</h3>
+        <p>东汉的一斤大约是220克，还不到今天的半斤（今天一斤是500克）。游戏里的数字是为了好算，真的大象要重得多。</p></div>
+      <div class="card"><h3>小问答（答对一题得一颗星）</h3><div id="quiz"></div></div>
+      <div class="endActs"><button class="btn big" id="again">再玩一次</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="voice/voice.js"></script>
+<script src="clay3d.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},K=CLAY.K;
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var gl=$('gl'),stage=CLAY.create(gl,{shadow:2048}),dirty=true;
+function fit(){var w=$('wrap'),box=$('box'),W=w.clientWidth,H=w.clientHeight||W*9/16,bw=Math.min(W,H*16/9),bh=bw*9/16;if(H<40){bw=W;bh=W*9/16}
+  box.style.width=bw+'px';box.style.height=bh+'px';box.style.setProperty('--u',(bw/100)+'px');stage.resize(Math.round(bw),Math.round(bh),Math.min(window.devicePixelRatio||1,2));dirty=true}
+var S={};
+function fresh(){return {stage:'title',target:0,stones:[],weighed:0,stars:0,miss:0,marked:false,over:false,tried:[],ansTried:false,answered:false,quiz:[null,null,null]}}
+var R={sink:0,ex:K.HOME,etx:K.HOME,drag:null,onBoat:false,arrive:null,busy:false,cy:-.4,fly:[],shown:0,basket:0,moved:0,auto:null,big:-9,cry:-9,spl:-9,conf:-9,hop:-9,starT:-9,now:0,talkWho:'',talkUntil:0};
+function cl(v){return v<0?0:v>1?1:v}
+function E(t,a,b){return cl((t-a)/(b-a))}
+function ez(s){return s*s*(3-2*s)}
+/* ---------- 偏好、声音、朗读 ---------- */
+var prefs={snd:true,read:true};
+try{var p=JSON.parse(localStorage.getItem('ccx-prefs')||'null');if(p){prefs.snd=p.snd!==false;prefs.read=p.read!==false}}catch(e){}
+function savePrefs(){try{localStorage.setItem('ccx-prefs',JSON.stringify(prefs))}catch(e){}}
+var AC=null;
+function ac(){if(!prefs.snd)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,d,type,vol,when,f2){var a=ac();if(!a)return;try{var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noise(d,vol,freq){var a=ac();if(!a)return;try{var n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
+  for(var i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=b;f.type='lowpass';f.frequency.value=freq||1200;g.gain.value=vol||.25;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+var sfx={
+  pop:function(){tone(520,.1,'triangle',.15,0,760)},
+  thud:function(){tone(150,.18,'sine',.3,0,70);noise(.12,.12,500)},
+  splash:function(){noise(.5,.3,1600)},
+  crack:function(){noise(.25,.4,3000);tone(220,.3,'sawtooth',.12,.05,60)},
+  bad:function(){tone(220,.22,'square',.07,0,150)},
+  tick:function(n){tone(392*Math.pow(1.06,Math.min(n,14)),.12,'triangle',.14)},
+  good:function(){[523,587,659,784,880,1047].forEach(function(f,i){tone(f,.28,'triangle',.15,i*.09)})},
+  trumpet:function(){tone(320,.5,'sawtooth',.1,0,640);tone(640,.3,'sawtooth',.08,.45,430)}
+};
+var canSpeak=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+/* 在设备自带的语音里挑最自然的普通话：优先高音质/增强版，不用粤语 */
+var voice=null;
+function pickVoice(){try{var best=-1;speechSynthesis.getVoices().forEach(function(v){
+  var l=(v.lang||'').replace('_','-').toLowerCase();if(l.indexOf('zh')!==0||l.indexOf('hk')>=0||l.indexOf('yue')>=0)return;
+  var s=(l.indexOf('cn')>=0||l.indexOf('hans')>=0)?10:4,n=v.name||'';
+  if(/premium|高音质|优质/i.test(n))s+=6;else if(/enhanced|增强|natural|neural|online/i.test(n))s+=5;
+  if(/siri/i.test(n))s+=3;if(/google|xiaoxiao|晓晓/i.test(n))s+=2;if(/compact|eloquence/i.test(n))s-=5;
+  if(s>best){best=s;voice=v}})}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+/* 配音：有 voice/voice.json 时播放录好的句子，没有录音的句子才用系统朗读 */
+var VO=null,vEl=null,vCur=null,vWho='';
+(function(){if(window.__VOICE){VO=window.__VOICE;$('tRead').textContent='配音';$('tRead').style.display='';return}try{var x=new XMLHttpRequest();x.open('GET','voice/voice.json');x.onload=function(){try{if(x.status===200||x.status===0){var j=JSON.parse(x.responseText);if(j){VO=j;$('tRead').textContent='配音';$('tRead').style.display=''}}}catch(e){}};x.send()}catch(e){}})();
+function voiceStop(){vCur=null;if(vEl){try{vEl.pause()}catch(e){}}}
+function voiceTalk(){return vCur&&vEl&&!vEl.paused&&(vCur.env[Math.floor(vEl.currentTime*12)]||0)>.1?vWho:''}
+function speak(t,who){voiceStop();if(!prefs.read)return;
+  if(VO&&VO[t]){try{speechSynthesis.cancel()}catch(e){}try{if(!vEl)vEl=new Audio();vEl.src='voice/'+VO[t].f;vCur=VO[t];vWho=who||'';var p=vEl.play();if(p&&p.catch)p.catch(function(){})}catch(e){}return}
+  if(!canSpeak)return;try{speechSynthesis.cancel();if(!voice)pickVoice();var u=new SpeechSynthesisUtterance(t.replace(/[「」“”]/g,''));u.lang='zh-CN';if(voice)u.voice=voice;u.rate=.9;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+function syncTog(){ $('tSnd').setAttribute('aria-pressed',prefs.snd);$('tRead').setAttribute('aria-pressed',prefs.read);if(!canSpeak&&!VO)$('tRead').style.display='none'}
+$('tSnd').onclick=function(){prefs.snd=!prefs.snd;savePrefs();syncTog();if(prefs.snd)sfx.pop()};
+$('tRead').onclick=function(){prefs.read=!prefs.read;savePrefs();syncTog();if(!prefs.read){voiceStop();try{speechSynthesis.cancel()}catch(e){}}else speak($('line').textContent,R.talkWho)};
+
+/* ---------- 小工具 ---------- */
+function show(el,on){el.style.display=on?'':'none'}
+function sum(){return S.stones.reduce(function(a,b){return a+b},0)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function pt(e){var m=svg.getScreenCTM();if(!m)return {x:0,y:0};return new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse())}
+function el(tag,attrs,parent){var n=document.createElementNS(NS,tag);for(var k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}
+function star(){S.stars++;drawStars();tone(1047,.2,'triangle',.12,.1);tone(1319,.3,'triangle',.12,.22)}
+function drawStars(){$('stars').textContent='★ '+S.stars}
+
+var WHO={nar:['书','说书人',''],cc:['冲','曹冲','cc'],cao:['操','曹操','cao']};
+function say(who,text,btns,quiet){
+  var w=WHO[who];$('seal').textContent=w[0];$('seal').className='seal '+w[2];$('whoName').textContent=w[1];
+  $('line').textContent=text;setStatus('');
+  var acts=$('acts');acts.textContent='';
+  (btns||[]).forEach(function(b){var n=document.createElement('button');n.className='btn '+(b.cls||'');
+    if(b.rock){var i=document.createElement('i');i.style.width=b.rock+'px';i.style.height=Math.round(b.rock*.8)+'px';n.appendChild(i)}
+    n.appendChild(document.createTextNode(b.label));if(b.off)n.disabled=true;n.onclick=function(){ac();b.fn(n)};acts.appendChild(n)});
+  if(!quiet)speak(text,who);
+}
+function setStatus(t,warn){var s=$('status');s.textContent=t;s.className=warn?'warn':''}
+function steps(i){var li=$('steps').children;for(var k=0;k<li.length;k++){li[k].className=k<i?'done':(k===i?'now':'')}}
+
+
+var say0=say;say=function(who,text,btns,quiet){say0(who,text,btns,quiet);if(!quiet){R.talkWho=who;R.talkUntil=R.now+Math.min(4.5,.6+text.length*.13)}};
+/* ---------- 石头 ---------- */
+function target(){return R.onBoat?K.D:(S.target?Math.min(1.35,sum()/S.target)*K.D:0)}
+function addStone(w){
+  if(S.stage!=='stones'||sum()===S.target)return;
+  if(sum()+w>S.target*1.3){sfx.bad();setStatus('再装，船就要沉啦！先拿掉一些。',true);return}
+  S.stones.push(w);sfx.thud();R.spl=R.now+.12;dirty=true;checkStones();
+}
+function removeStone(i){
+  if(S.stage!=='stones'||!S.stones.length||sum()===S.target)return;
+  S.stones.splice(i==null?S.stones.length-1:i,1);sfx.pop();dirty=true;checkStones();
+}
+function checkStones(){
+  var d=S.target-sum();
+  if(d===0){setStatus('');setTimeout(stonesDone,650);return}
+  if(d<0){S.over=true;setStatus('太重啦！水没过红线了，拿掉一些。',true)}
+  else if(!S.stones.length)setStatus('');
+  else if(d>1500)setStatus('船还很轻，多装几块大石头。');
+  else if(d>500)setStatus('水面还在红线下面，再装一些。');
+  else setStatus('快到了！换小一点的石头试试。');
+}
+function stonesDone(){
+  if(S.stage!=='stones'||sum()!==S.target)return;
+  sfx.good();if(!S.over)star();confetti();R.hop=R.now;
+  say('cc','正好！船沉得和刚才一样深，说明这些石头和大象一样重！',[{label:'去称石头',fn:function(){go('weigh')}}]);
+}
+function weighStone(i){
+  if(S.stage!=='weigh'||!S.stones.length)return;
+  if(i==null)i=S.stones.length-1;
+  var w=S.stones[i],from=stage.stoneWorld(i);
+  S.stones.splice(i,1);S.weighed+=w;R.fly.push({w:w,from:from,t0:R.now,p:0});sfx.pop();dirty=true;
+  R.moved=(R.moved||0)+1;if(R.moved>=3&&!R.auto&&S.stones.length>1&&$('acts').children.length<2)weighButtons(true);
+}
+function landed(w){
+  R.shown+=w;sfx.tick(R.basket);R.basket++;setStatus('已经称了 '+R.shown+' 斤');
+  if(!S.stones.length&&R.shown===S.weighed){if(R.auto){clearInterval(R.auto);R.auto=null}setTimeout(function(){if(S.stage==='weigh')go('answer')},700)}
+}
+function weighButtons(all){
+  var b=[{label:'搬一块上秤',fn:function(){weighStone()}}];
+  if(all)b.push({label:'全部搬完',cls:'alt',fn:function(){if(R.auto)return;R.auto=setInterval(function(){if(S.stage!=='weigh'||!S.stones.length){clearInterval(R.auto);R.auto=null;return}weighStone()},190)}});
+  var keep=$('status').textContent;
+  say('cc',$('line').textContent,b,true);setStatus(keep);
+}
+function confetti(){R.conf=R.now}
+function splash(){R.spl=R.now}
+
+/* ---------- 点和拖 ---------- */
+function norm(e){var r=gl.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+gl.addEventListener('pointerdown',function(e){
+  ac();var n=norm(e),p=stage.pick(n[0],n[1]);
+  if(S.stage==='board'&&!R.busy&&p.ele){R.drag={off:p.x-R.ex,sx:p.x,moved:false};try{gl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}
+  else if(S.stage==='unload'&&p.ele)unload();
+  else if(S.stage==='mark')carve();
+  else if(p.stone!=null){if(S.stage==='stones')removeStone(p.stone);else if(S.stage==='weigh')weighStone(p.stone)}
+});
+gl.addEventListener('pointermove',function(e){if(!R.drag)return;var n=norm(e),p=stage.pick(n[0],n[1]);if(p.x==null)return;
+  if(Math.abs(p.x-R.drag.sx)>.15)R.drag.moved=true;if(R.drag.moved)R.ex=clamp(p.x-R.drag.off,K.HOME-1.2,K.DECKX)});
+function endDrag(){if(!R.drag)return;var d=R.drag;R.drag=null;if(!d.moved||R.ex>=-.6)boardWalk();else{R.etx=K.HOME;setStatus('再往右拖一点，要走到船上哦。')}}
+gl.addEventListener('pointerup',endDrag);gl.addEventListener('pointercancel',endDrag);
+function boardWalk(){
+  if(S.stage!=='board'||R.busy)return;R.busy=true;R.etx=K.DECKX;
+  R.arrive=function(){R.onBoat=true;sfx.thud();sfx.trumpet();setTimeout(function(){sfx.splash();splash()},260);
+    setTimeout(function(){R.busy=false;go('mark')},1100)};
+}
+function unload(){
+  if(S.stage!=='unload'||R.busy)return;R.busy=true;R.onBoat=false;R.etx=K.HOME;sfx.pop();
+  R.arrive=function(){R.busy=false;go('stones')};
+}
+function carve(){
+  if(S.stage!=='mark'||S.marked)return;
+  if(Math.abs(R.cy-K.MARKY)<=.06+Math.min(S.miss,3)*.03){S.marked=true;sfx.crack();if(S.miss===0)star();go('unload')}
+  else{S.miss++;sfx.bad();setStatus(R.cy>K.MARKY?'刻高了。等小刀走到水面那里再按。':'刻到水里去了。等小刀走到水面那里再按。',true)}
+}
+
+/* ---------- 主循环：姿势每秒换十二次，像定格动画；拖动时每帧都画 ---------- */
+var last=0,lastTick=-1,face=1,moving=false;
+function loop(ts){
+  var dt=Math.min(.05,(ts-last)/1000||.016),k=dt*60,now=R.now=ts/1000,i;last=ts;
+  R.sink+=(target()-R.sink)*Math.min(1,.07*k);
+  moving=false;
+  if(!R.onBoat){
+    if(!R.drag){var dx=R.etx-R.ex;
+      if(Math.abs(dx)>.03){R.ex+=Math.sign(dx)*Math.min(Math.abs(dx),.05*k);moving=true;face=dx<0?-1:1}
+      else{face=1;if(R.arrive){var cb=R.arrive;R.arrive=null;cb()}}}
+    else moving=R.drag.moved;
+  }
+  if(S.stage==='mark'&&!S.marked)R.cy=-.41+.34*Math.sin(ts/(reduced?1000:640));
+  for(i=R.fly.length-1;i>=0;i--){var f=R.fly[i];f.p=(now-f.t0)/.56;if(f.p>=1){R.fly.splice(i,1);landed(f.w)}}
+  var tick=Math.floor(now*12);
+  if(tick!==lastTick||R.drag||dirty){lastTick=tick;dirty=false;paint(R.drag?now:tick/12)}
+  requestAnimationFrame(loop);
+}
+function paint(t){
+  var st=S.stage,P={},u,now=R.now;
+  P.plank=st==='board'||st==='mark'||st==='unload';P.ex=R.ex;P.walk=moving;P.face=face;P.on=R.onBoat;P.sink=R.sink;P.mark=S.marked?1:0;
+  if(st==='mark'&&!S.marked)P.chisel={x:-1.1,y:R.cy};
+  P.stones=S.stones.map(function(w){return {w:w}});P.labels=1;P.flying=R.fly;
+  P.scale=st==='weigh'||st==='answer'||st==='end';P.sign=R.shown;P.basket=Math.min(4,R.basket);
+  u=now-R.big;if(u<2.4){P.bigV=1;P.bigTilt=-.17*ez(E(u,.4,1));P.bigBrk=E(u,1.1,2.2)}
+  u=now-R.cry;if(u<2.2){P.tears=1;P.shake=1;P.headUp=-.12}
+  u=now-R.spl;if(u>0&&u<.9)P.drops=u/.9;
+  P.conf=now-R.conf<3.2;
+  var hop=now-R.hop<1.8;P.ccHop=hop?1:0;P.ccArm=hop?1:(st==='board'?.75:0);
+  P.star=now-R.starT<2.2?1:0;
+  if(st==='idea'){P.q=1;P.sway=1}
+  if(S.answered||st==='end'){P.caoArms=1;P.caoHop=P.conf?1:0;P.trunk=.9;P.headUp=.15}
+  P.pulse=st==='stones'&&S.target&&sum()===S.target;
+  var brk=now-R.big<2.4&&now-R.big>1.1,cry=now-R.cry<2.2,win=S.answered||st==='end',fc={};
+  fc.ele=cry?'sad':(brk?'surprise':(win?'laugh':'happy'));
+  fc.cc=cry?'worry':(win||P.pulse||hop?'laugh':'happy');
+  fc.cao=win?'laugh':(brk?'surprise':(st==='idea'||st==='intro'?'think':'happy'));
+  fc.m1=win?'laugh':(brk?'surprise':(st==='idea'?'worry':'happy'));fc.m2=win?'laugh':(brk?'surprise':(st==='idea'?'think':'happy'));
+  P.face=fc;P.talk={};if(VO&&prefs.read){var vw=voiceTalk();if(vw==='cc'||vw==='cao')P.talk[vw]=1}else if(now<R.talkUntil&&(R.talkWho==='cc'||R.talkWho==='cao'))P.talk[R.talkWho]=1;
+  stage.apply(P,t);stage.render();
+  if(st==='stones'){var d=S.target-sum();$('magWater').style.transform='translateY('+(clamp(d/650,-1,1)*46).toFixed(1)+'%)';$('mag').className=d===0?'ok':''}
+  var ar=$('arrow'),showAr=(st==='board'||st==='unload')&&!R.busy&&!R.drag;ar.style.display=showAr?'':'none';
+  if(showAr){var q=stage.project(R.ex+.3,(R.onBoat?stage.boatY+K.DECK:K.BANKY)+2.75,0);ar.style.left=(q[0]*100)+'%';ar.style.top=(q[1]*100-(Math.floor(now*3)%2?1.2:0))+'%'}
+}
+
+/* ---------- 各个环节 ---------- */
+function go(stage,instant){S.stage=stage;enter(instant)}
+function enter(instant){
+  var st=S.stage;
+  R.onBoat=(st==='mark'||st==='unload');
+  R.etx=R.onBoat?K.DECKX:((st==='weigh'||st==='answer'||st==='end')?K.HOME2:K.HOME);
+  if(st!=='board')R.busy=false;
+  $('title').style.display=st==='title'?'':'none';$('mag').style.display=st==='stones'?'':'none';
+  gl.style.cursor=st==='board'?'grab':'';
+  $('end').hidden=st!=='end';
+  if(instant){R.ex=R.etx;R.sink=target();R.arrive=null;R.fly=[]}
+  R.shown=S.weighed;R.basket=S.weighed?3:0;R.moved=S.weighed?3:0;
+  drawStars();dirty=true;
+  steps({title:-1,intro:-1,idea:0,board:1,mark:2,unload:2,stones:3,weigh:4,answer:4,end:5}[st]);
+  ({title:sTitle,intro:sIntro,idea:sIdea,board:sBoard,mark:sMark,unload:sUnload,stones:sStones,weigh:sWeigh,answer:sAnswer,end:sEnd})[st]();
+}
+function sTitle(){say('nar','一千八百多年前，有个小孩想出了称大象的妙招。你也来试试吧！',[{label:'开始游戏',cls:'big',fn:function(){sfx.good();
+  S=fresh();S.target=3600+100*Math.floor(Math.random()*23);go('intro')}}],true)}
+function sIntro(){say('cao','孙权送来一头大象。这么大的家伙，到底有多重呢？',[{label:'继续',fn:function(){sfx.pop();go('idea')}}])}
+function ideaBtns(){return [
+  {label:'造一杆大秤',cls:'plain',off:S.tried.indexOf('a')>=0,fn:function(){tryIdea('a')}},
+  {label:'把大象切开称',cls:'plain',off:S.tried.indexOf('b')>=0,fn:function(){tryIdea('b')}},
+  {label:'把大象牵上船',cls:'plain',fn:function(){tryIdea('c')}}]}
+function sIdea(){say('cao','谁有办法称一称这头大象？',ideaBtns())}
+function tryIdea(k){
+  if(S.stage!=='idea')return;
+  if(k==='a'){S.tried.push('a');R.big=R.now;setTimeout(function(){sfx.crack()},1100);
+    say('nar','咔嚓！秤杆断了。大象太重，世上没有这么大的秤。',ideaBtns())}
+  else if(k==='b'){S.tried.push('b');R.cry=R.now;sfx.trumpet();
+    say('nar','不行不行！大象吓哭了。切开它，大象就没命了。',ideaBtns())}
+  else{sfx.good();if(!S.tried.length)star();R.starT=R.now;R.hop=R.now;say('cc','我有办法！先把大象牵到船上去。',[{label:'好，试试看',fn:function(){sfx.pop();go('board')}}])}
+}
+function sBoard(){say('cc','把大象拖到船上去吧！',[{label:'请大象上船',cls:'alt',fn:boardWalk}])}
+function sMark(){say('cc','船沉下去一大截！等小刀走到水面那里，赶快按「刻」，记下水面的位置。',[{label:'刻！',cls:'big',fn:carve}])}
+function sUnload(){say('cc','刻好了！这条红线就是记号。现在点一下大象，请它下船。',[{label:'请大象下船',cls:'alt',fn:unload}])}
+function sStones(){
+  if(S.target&&sum()===S.target){say('cc','正好！船沉得和刚才一样深，说明这些石头和大象一样重！',[{label:'去称石头',fn:function(){go('weigh')}}],true);return}
+  say('cc','大象下来，船浮起来了。往船上装石头，让水面正好回到红线！',[
+    {label:'1000斤',cls:'rock',rock:30,fn:function(){addStone(1000)}},
+    {label:'500斤',cls:'rock',rock:24,fn:function(){addStone(500)}},
+    {label:'200斤',cls:'rock',rock:18,fn:function(){addStone(200)}},
+    {label:'100斤',cls:'rock',rock:13,fn:function(){addStone(100)}},
+    {label:'拿掉一块',cls:'plain',fn:function(){removeStone()}}]);
+  checkStones();
+}
+function sWeigh(){
+  if(!S.stones.length){go('answer',true);return}
+  say('cc','大象上不了秤，石头可以。点船上的石头，一块一块搬上秤！',[{label:'搬一块上秤',fn:function(){weighStone()}}]);
+  if(S.weighed)weighButtons(true);
+}
+function sAnswer(){
+  if(S.answered){won(true);return}
+  var t=S.target,opts=[t,t+1000,t-500].sort(function(){return Math.random()-.5});
+  say('cao','石头一共重 '+t+' 斤。那么，大象有多重？',opts.map(function(v){return {label:v+' 斤',cls:'plain',fn:function(btn){
+    if(v===t){S.answered=true;if(!S.ansTried)star();won()}
+    else{S.ansTried=true;btn.disabled=true;sfx.bad();setStatus('再想想：船沉得一样深，石头和大象就一样重。',true)}}}}));
+}
+function won(quiet){if(!quiet){sfx.good();sfx.trumpet();confetti()}
+  say('cao','哈哈哈，好办法！冲儿才五六岁，就比大人想得还周到！',[{label:'去故事小课堂',cls:'alt',fn:function(){sfx.pop();go('end')}}],quiet)}
+
+var QUIZ=[
+  {q:'大象是谁送给曹操的？',a:['孙权','刘备','诸葛亮'],ok:0,why:'对！是孙权送来的。'},
+  {q:'曹冲为什么要在船上刻记号？',a:['让船更好看','记住船沉了多深','给大象留个纪念'],ok:1,why:'对！有了记号，才知道石头装到多少正好。'},
+  {q:'水面又回到记号时，说明什么？',a:['船快要沉了','石头比大象重','石头和大象一样重'],ok:2,why:'对！沉得一样深，就是一样重。'}];
+function sEnd(){
+  voiceStop();try{speechSynthesis.cancel()}catch(e){}
+  $('result').textContent='你称出来了：大象重 '+S.target+' 斤！ 现在有 ★ '+S.stars;
+  var box=$('quiz');box.textContent='';
+  QUIZ.forEach(function(item,qi){
+    var d=document.createElement('div');d.className='q';var p=document.createElement('p');p.style.cssText='margin:0;font-size:19px';p.textContent=(qi+1)+'. '+item.q;d.appendChild(p);
+    var o=document.createElement('div');o.className='opts';var fb=document.createElement('div');fb.className='fb';
+    item.a.forEach(function(t,ai){var b=document.createElement('button');b.className='btn plain';b.textContent=t;
+      var done=function(){[].forEach.call(o.children,function(x,xi){x.disabled=xi!==item.ok});b2().className='btn right';fb.className='fb';fb.textContent=item.why};
+      var b2=function(){return o.children[item.ok]};
+      b.onclick=function(){ac();if(S.quiz[qi]==='done'||S.quiz[qi]==='late')return;
+        if(ai===item.ok){if(S.quiz[qi]===null){star();$('result').textContent='你称出来了：大象重 '+S.target+' 斤！ 现在有 ★ '+S.stars}
+          S.quiz[qi]=S.quiz[qi]===null?'done':'late';sfx.good();done()}
+        else{S.quiz[qi]='miss';b.className='btn wrong';b.disabled=true;sfx.bad();fb.className='fb no';fb.textContent='再想一想。'}};
+      o.appendChild(b)});
+    d.appendChild(o);d.appendChild(fb);box.appendChild(d);
+    if(S.quiz[qi]==='done'||S.quiz[qi]==='late'){[].forEach.call(o.children,function(x,xi){x.disabled=xi!==item.ok});o.children[item.ok].className='btn right';fb.textContent=item.why}
+  });
+  $('end').scrollTop=0;
+}
+$('again').onclick=function(){ac();sfx.good();S=fresh();S.target=3600+100*Math.floor(Math.random()*23);go('intro',true)};
+
+/* ---------- 启动 ---------- */
+function start(data){
+  S=fresh();
+  if(data&&data.stage&&data.target){for(var k in S)if(k in data)S[k]=data[k]}
+  syncTog();enter(true);fit();window.addEventListener('resize',fit);requestAnimationFrame(loop);
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)try{hot.snapshot(function(){return S})}catch(e){}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
